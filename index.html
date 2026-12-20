@@ -193,15 +193,15 @@ const HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(_){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(_){return false}}};
 const RA_DEFAULT=[
  'RHK 1 · Menyusun tata tempat pimpinan dan tamu undangan pada kegiatan resmi Pemerintah Kabupaten Bintan | Dokumen',
- 'RHK 1 · Menyiapkan bahan penyelenggaraan keprotokolan Upacara Peringatan Hari Jadi ke-78 Kabupaten Bintan | Dokumen',
+ 'RHK 1 · Menyiapkan bahan penyelenggaraan keprotokolan Pimpinan Kabupaten Bintan | Dokumen',
  'RHK 2 · Menyusun susunan acara dan daftar sapaan pimpinan pada kegiatan resmi Pemerintah Kabupaten Bintan | Dokumen',
- 'RHK 2 · Menghimpun dan mengolah data agenda kegiatan harian pimpinan | Dokumen',
+ 'RHK 2 · Menghimpun dan mengolah data agenda kegiatan harian pimpinan bulan Desember 2026 | Dokumen',
  'RHK 3 · Melaksanakan koordinasi teknis keprotokolan dengan perangkat daerah penyelenggara kegiatan pimpinan | Dokumen',
- 'RHK 3 · Melaksanakan koordinasi keprotokolan rangkaian Peringatan Hari Jadi ke-78 Kabupaten Bintan dengan perangkat daerah dan pihak terkait | Dokumen',
+ 'RHK 3 · Melaksanakan koordinasi keprotokolan rangkaian Kegiatan pimpinan Kabupaten Bintan dengan perangkat daerah dan pihak terkait | Dokumen',
  'RHK 4 · Memeriksa kesiapan sarana dan prasarana pendukung sebelum pelaksanaan kegiatan pimpinan | Laporan',
- 'RHK 4 · Menyusun laporan pelaksanaan kegiatan keprotokolan bulanan | Laporan',
+ 'RHK 4 · Menyusun laporan pelaksanaan kegiatan keprotokolan bulan Desember 2026 | Laporan',
  'RHK 5 · Melaksanakan penugasan dan disposisi pimpinan di bidang keprotokolan sesuai target waktu | Dokumen',
- 'RHK 5 · Menyusun rekapitulasi tindak lanjut penugasan pimpinan | Dokumen'].join('\n');
+ 'RHK 5 · Menyusun rekapitulasi tindak lanjut penugasan pimpinan bulan Desember 2026 | Dokumen'].join('\n');
 const agendaCfg=store.get('agenda.g',{});
 let cfg=Object.assign({clientId:agendaCfg.clientId||'',nama:'Bagus Wijanarko',folder:'Ekin BKN Bagus Wijanarko Penata Keprotokolan',ra:RA_DEFAULT},store.get('evidence.cfg',{}));
 const raItems=()=>String(cfg.ra||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const p=l.split('|');return{teks:p[0].trim(),satuan:(p[1]||'Dokumen').trim()}});
