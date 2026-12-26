@@ -95,6 +95,26 @@ main{max-width:1240px;margin:auto;padding:0 20px 30px;display:grid;grid-template
 footer{max-width:1240px;margin:10px auto 0;padding:20px;border-top:1px solid var(--line);font-size:12px;color:var(--mute);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .busy{opacity:.55;pointer-events:none}
 .full{grid-column:1/-1}
+.sub{font-size:15px;font-weight:700;margin:4px 0 8px;color:var(--blue2)}
+.tblw{overflow-x:auto;background:#fff;border-radius:14px;box-shadow:0 4px 12px rgba(31,86,168,.06)}
+.tb{border-collapse:collapse;width:100%;font-size:12.5px;line-height:1.45}
+.tb th{background:#dbe8f8;color:var(--ink);font-weight:600;text-align:left;padding:8px 10px;white-space:nowrap}
+.tb td{border-top:1px solid var(--line);padding:8px 10px;vertical-align:top}
+.tb td.j{font-weight:700;color:var(--blue2);white-space:nowrap}
+.tb td.k{font-weight:600;min-width:150px}
+.tb td:last-child,.tb th:last-child{width:1%}
+@media(max-width:1100px){.tb{min-width:1050px}}
+.tb td.h{white-space:pre-line;min-width:150px}
+.tb td.u{min-width:170px}
+.tb td.r{min-width:150px;color:var(--blue2)}
+.tb td.c{white-space:nowrap;text-align:center}
+.tb img{width:90px;border-radius:8px;display:block}
+.tb .nt{background:var(--yel);color:#3a2a00;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:600}
+.tb .tr{background:#d8f3e3;color:var(--green);border-radius:999px;padding:2px 8px;font-size:11px;font-weight:600}
+.tb .bt{display:flex;flex-direction:column;gap:6px}
+.tb .bt button{min-height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);font-size:12px;background:#fff;white-space:nowrap}
+.tb .bt button.del{color:var(--red)}.tb .bt button.cp{background:var(--yel);border-color:var(--yel)}
+.tb tr.ekr td{background:var(--card);border-top:0}
 .imp textarea{font-family:ui-monospace,Consolas,monospace;font-size:13px}
 .imp .steps{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px;padding:0;list-style:none;counter-reset:s}
 .imp .steps li{counter-increment:s;background:#fff;border-radius:999px;padding:6px 14px 6px 6px;font-size:13px;display:flex;align-items:center;gap:8px}
@@ -153,8 +173,9 @@ footer{max-width:1240px;margin:10px auto 0;padding:20px;border-top:1px solid var
 
   <section class="card" id="dayCard" aria-live="polite">
     <div class="cap"><h2 id="dayTitle">Pilih tanggal</h2><span class="tag" id="dayTag"></span></div>
+    <div class="empty" id="pickHint">Klik tanggal pada kalender untuk melihat isi spreadsheet tanggal itu dan menempel agenda.</div>
     <div id="pasteBox" class="imp" hidden>
-      <label for="impText" style="margin-top:0">Tempel agenda hari ini</label>
+      <label for="impText" id="impLabel" style="margin-top:0">Tempel agenda hari ini</label>
       <textarea id="impText" rows="7" placeholder="Tempel agenda pimpinan hari ini, dari pesan WhatsApp atau baris tabel Agenda Bulan.&#10;Biarkan kosong bila tidak ada agenda: hari itu diisi kegiatan merekap agenda pimpinan."></textarea>
       <div class="acts" style="margin-top:10px">
         <button type="button" class="pill" id="btnCek">Proses agenda<span class="ar" aria-hidden="true">▸</span></button>
@@ -168,8 +189,7 @@ footer{max-width:1240px;margin:10px auto 0;padding:20px;border-top:1px solid var
         <div class="acts"><button type="button" class="pill yel" id="btnImp">Simpan ke spreadsheet<span class="ar" aria-hidden="true">▸</span></button></div>
       </div>
     </div>
-    <h2 id="listTitle" style="font-size:17px;margin:20px 0 4px" hidden>Tersimpan di spreadsheet</h2>
-    <div class="list" id="list"></div>
+
 
     <form id="f" autocomplete="off" hidden>
       <h2 id="formTitle" style="font-size:17px;margin:18px 0 0">Ubah kegiatan</h2>
@@ -220,6 +240,10 @@ footer{max-width:1240px;margin:10px auto 0;padding:20px;border-top:1px solid var
       <div class="acts"><button type="button" class="pill" id="btnSet">Simpan pengaturan<span class="ar" aria-hidden="true">▸</span></button><button type="button" class="pill ghost" id="btnOut" hidden>Putuskan akun</button></div>
       <p class="note">Spreadsheet dibuat per bulan dengan nama "Evidance &lt;Bulan&gt; &lt;Nama&gt; &lt;Tahun&gt;" di folder di atas. Foto disimpan di subfolder "Foto Evidence &lt;Bulan&gt; &lt;Tahun&gt;". Selama belum terhubung, web app berjalan dalam mode contoh (data hanya di perangkat ini).</p>
     </details>
+  </section>
+  <section class="card full" id="pvCard" aria-labelledby="listTitle" hidden>
+    <div class="cap"><h2 id="listTitle">Pratinjau spreadsheet</h2><span class="tag" id="pvTag"></span></div>
+    <div id="list"></div>
   </section>
 </main>
 <footer><span>Bagian Protokol dan Komunikasi Pimpinan · Sekretariat Daerah Kabupaten Bintan</span><span>Bukti dukung Progress Harian e-Kinerja BKN</span></footer>
@@ -435,14 +459,15 @@ function ekinerja(e){
 }
 let openEk=null;
 function renderDay(){
-  const has=selDay!=null;$('f').hidden=!editing;$('pasteBox').hidden=!has;
-  if(!has){$('dayTitle').textContent='Pilih tanggal';$('dayTag').textContent='';$('list').innerHTML='<div class="empty">Klik tanggal pada kalender untuk melihat dan mengisi kegiatan hari itu.</div>';return}
+  const has=selDay!=null;$('f').hidden=!editing;$('pasteBox').hidden=!has;$('pickHint').hidden=has;
+  if(!has){$('pvCard').hidden=true;$('dayTitle').textContent='Pilih tanggal';$('dayTag').textContent='';$('list').innerHTML='<div class="empty">Klik tanggal pada kalender untuk melihat dan mengisi kegiatan hari itu.</div>';return}
   const t=iso(selDay);$('dayTitle').textContent=fmtTgl(t);
   const list=urut(entries.filter(e=>e.tgl===t)),m=menitHari(t);
   const tg=$('dayTag');tg.textContent=list.length?`${fmtDur(m)} / 7 jam 30 menit`:'';tg.className='tag '+(m>=450?'ok':'kurang');
-  $('listTitle').hidden=!list.length;$('list').innerHTML=list.length?list.map(e=>{
-    const src=e.dataUrl||(e.fotoId?imgUrl(e.fotoId):'');
-    return `<div class="ev"><div class="jam">${esc(titik(e.mulai))}<br>– ${esc(titik(e.selesai))}</div><div><h3>${esc(e.kegiatan)||'<i>Tanpa nama</i>'}</h3>${e.uraian?`<div class="ur">${esc(e.uraian)}</div>`:''}${e.hasil?`<div class="ur" style="white-space:pre-line;margin-top:4px"><b>Hasil:</b> ${esc(e.hasil)}</div>`:''}${src?`<img src="${esc(src)}" alt="Bukti ${esc(e.kegiatan)}" loading="lazy">`:(e.buktiTeks?`<div class="ur"><b>Bukti:</b> ${esc(e.buktiTeks)}</div>`:'')}${e.ra?`<div class="ra">${esc(e.ra)}${e.real?` · ${esc(e.real+' '+(e.satuan||''))}`:(e.realTeks?` · ${esc(e.realTeks)}`:'')}</div>`:''}</div><div class="bt"><button type="button" class="cp" data-k="${e.id}">Salin untuk e-Kinerja</button>${src?'':`<button type="button" data-f="${e.id}">Tambah foto</button>`}<button type="button" data-e="${e.id}">Ubah</button><button type="button" class="del" data-x="${e.id}">Hapus</button></div>${openEk===e.id?ekinerja(e):''}</div>`}).join(''):'';
+  $('pvCard').hidden=!has;$('listTitle').textContent='Pratinjau spreadsheet · '+fmtTgl(t);$('pvTag').textContent=list.length?list.length+' kegiatan · '+fmtDur(m):'';$('pvTag').className='tag '+(m>=450?'ok':'kurang');$('impLabel').textContent=list.length?'Tempel agenda untuk menyusun ulang tanggal ini':'Tempel agenda hari ini';
+  $('list').innerHTML=list.length?`<div class="tblw"><table class="tb"><thead><tr><th>Jam</th><th>Kegiatan</th><th>Uraian</th><th>Hasil</th><th>Bukti</th><th>Rencana aksi</th><th>Realisasi</th><th>Jenis</th><th></th></tr></thead><tbody>${list.map(e=>{
+    const src=e.dataUrl||(e.fotoId?imgUrl(e.fotoId):''),jn=jenisRa(e.ra);
+    return `<tr><td class="j">${esc(titik(e.mulai))}–${esc(titik(e.selesai))}</td><td class="k">${esc(e.kegiatan)}</td><td class="u">${esc(e.uraian)}</td><td class="h">${esc(e.hasil)}</td><td>${src?`<img src="${esc(src)}" alt="Bukti ${esc(e.kegiatan)}" loading="lazy">`:esc(e.buktiTeks)}</td><td class="r">${esc(e.ra)}</td><td class="c">${esc(e.real?e.real+' '+(e.satuan||''):(e.realTeks||''))}</td><td class="c">${jn?`<span class="${jn==='Trajectory'?'tr':'nt'}">${jn}</span>`:''}</td><td><div class="bt"><button type="button" class="cp" data-k="${e.id}">e-Kinerja</button>${src?'':`<button type="button" data-f="${e.id}">Tambah foto</button>`}<button type="button" data-e="${e.id}">Ubah</button><button type="button" class="del" data-x="${e.id}">Hapus</button></div></td></tr>${openEk===e.id?`<tr class="ekr"><td colspan="9">${ekinerja(e)}</td></tr>`:''}`}).join('')}</tbody></table></div>`:'<p class="note" style="margin:0 0 4px">Belum ada kegiatan di spreadsheet untuk tanggal ini.</p>';
 }
 function renderRa(sel){
   const it=raItems();$('ra').innerHTML='<option value="">— Pilih rencana aksi —</option>'+it.map(r=>`<option value="${esc(r.teks)}" data-s="${esc(r.satuan)}"${r.teks===sel?' selected':''}>${esc(r.teks)}</option>`).join('')+(sel&&!it.some(r=>r.teks===sel)?`<option selected>${esc(sel)}</option>`:'');
