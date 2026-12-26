@@ -283,6 +283,7 @@ const titik=t=>String(t||'').replace(':','.');
 const durasi=e=>{const a=keMenit(e.mulai),b=keMenit(e.selesai);return a!=null&&b!=null&&b>a?b-a:0};
 const fmtDur=m=>`${Math.floor(m/60)} jam${m%60?' '+(m%60)+' menit':''}`;
 function fmtTgl(s){const[y,m,d]=s.split('-').map(Number);const dt=new Date(y,m-1,d);return `${HARI[dt.getDay()]}, ${String(d).padStart(2,'0')} ${BULAN[m-1]} ${y}`}
+function serialKeTgl(n){const d=new Date(Date.UTC(1899,11,30)+Math.round(+n)*864e5);return `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')}`}
 function parseTgl(s){const m=String(s||'').match(/(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/);if(!m)return null;const b=BULAN.findIndex(x=>x.toLowerCase()===m[2].toLowerCase());if(b<0)return null;return `${m[3]}-${String(b+1).padStart(2,'0')}-${String(+m[1]).padStart(2,'0')}`}
 const urut=a=>a.slice().sort((x,y)=>x.tgl.localeCompare(y.tgl)||(keMenit(x.mulai)??0)-(keMenit(y.mulai)??0));
 
@@ -303,7 +304,7 @@ function keBaris(list){
     const g=grup[grup.length-1];g.len++;
     const bukti=e.fotoId?`=IMAGE("${imgUrl(e.fotoId)}")`:(e.buktiTeks||'');
     if(e.fotoId)g.foto.push(rows.length);
-    rows.push([g.len===1?no:'',g.len===1?fmtTgl(e.tgl):'',`${titik(e.mulai)}-${titik(e.selesai)}`,e.kegiatan||'',e.uraian||'',e.hasil||'',bukti,e.ra||'',e.real?`${e.real} ${e.satuan||''}`.trim():(e.realTeks||''),jenisRa(e.ra)]);
+    rows.push([g.len===1?no:'',g.len===1?"'"+fmtTgl(e.tgl):'',`${titik(e.mulai)}-${titik(e.selesai)}`,e.kegiatan||'',e.uraian||'',e.hasil||'',bukti,e.ra||'',e.real?`${e.real} ${e.satuan||''}`.trim():(e.realTeks||''),jenisRa(e.ra)]);
   });
   return{rows,grup};
 }
@@ -312,7 +313,7 @@ function dariBaris(values){
   (values||[]).forEach(r=>{
     const c=k=>String(r[k]??'').trim();
     if(!r.some(v=>String(v??'').trim()))return;
-    const t=parseTgl(c(1));if(t)tgl=t;if(!tgl)return;
+    const t=parseTgl(c(1))||(/^\d{5}(\.\d+)?$/.test(c(1))?serialKeTgl(c(1)):null);if(t)tgl=t;if(!tgl)return;
     const jam=c(2).split(/\s*[-–]\s*/);
     let fotoId=null;const f=c(6);const m=f.match(/(?:\/d\/|id=)([A-Za-z0-9_-]{20,})/);
     if(/^=IMAGE\(/i.test(f)&&m)fotoId=m[1];
